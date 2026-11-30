@@ -18,7 +18,7 @@ INSTALL_HOOKS=false
 FORCE_AGENTS=false
 UPGRADE_HOOKS=false
 DRY_RUN=false
-CODEX_HOOKS=(plain-words-remind block-dangerous notify-done)
+CODEX_HOOKS=(plain-words-remind block-dangerous notify-done protect-sensitive)
 # No longer shipped. Installed files stay; only --upgrade-hooks unbinds them.
 CODEX_RETIRED_HOOKS=(prompt-hint)
 

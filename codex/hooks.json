@@ -23,6 +23,17 @@
             "statusMessage": "Checking command safety"
           }
         ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{CODEX_INSTALL_DIR}}/hooks/protect-sensitive.sh",
+            "timeout": 2,
+            "statusMessage": "Checking sensitive file paths"
+          }
+        ]
       }
     ],
     "Stop": [
