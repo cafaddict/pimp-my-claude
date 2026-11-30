@@ -113,6 +113,30 @@ run_hook block-dangerous "$(bash_input 'rm -rf "$HOME"')" PATH="$TEST_DIR/badjq:
 run_hook block-dangerous "$(bash_input 'ls')" PATH="$TEST_DIR/badjq:$PATH"
 [ "$RC" = 1 ] && [ -s "$ERR" ] || fail "block-dangerous without jq should report exit 1 for a safe command, got $RC"
 
+# --- protect-sensitive: Claude file edits and Codex apply_patch -----------------------------
+patch_input() {
+  jq -nc --arg patch "$1" '{hook_event_name: "PreToolUse", tool_name: "apply_patch", tool_input: {command: $patch}}'
+}
+for change in \
+  $'*** Add File: config/.env.local\n+placeholder' \
+  $'*** Update File: keys/deploy.PEM\n@@\n-old\n+new' \
+  '*** Delete File: credentials.yml' \
+  $'*** Update File: notes.txt\n*** Move to: keys/id_ed25519\n@@\n-old\n+new'; do
+  run_hook protect-sensitive "$(patch_input "$(printf '*** Begin Patch\n%s\n*** End Patch\n' "$change")")"
+  [ "$RC" = 2 ] && [ -s "$ERR" ] && [ ! -s "$OUT" ] \
+    || fail "protect-sensitive should block a sensitive Codex patch, got $RC: $change"
+done
+run_hook protect-sensitive "$(patch_input $'*** Begin Patch\n*** Add File: notes.txt\n+*** Add File: .env\n*** End Patch\n')"
+[ "$RC" = 0 ] && [ ! -s "$ERR" ] && [ ! -s "$OUT" ] || fail "protect-sensitive should allow a patch that only mentions .env"
+run_hook protect-sensitive '{"hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"nested/secret.json"}}'
+[ "$RC" = 2 ] && [ -s "$ERR" ] || fail "protect-sensitive should still block a Claude Write"
+run_hook protect-sensitive '{"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":".env.example.md"}}'
+[ "$RC" = 2 ] && [ -s "$ERR" ] || fail "protect-sensitive should still block a Claude Edit"
+run_hook protect-sensitive '{"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"notes.md"}}'
+[ "$RC" = 0 ] && [ ! -s "$ERR" ] || fail "protect-sensitive should still allow ordinary Claude edits"
+run_hook protect-sensitive 'malformed input'
+[ "$RC" = 0 ] || [ "$RC" = 1 ] || fail "protect-sensitive should not report a deny on an unreadable event"
+
 # --- settings-template: documented hook fields only ---------------------------------------
 TEMPLATE="$REPO_DIR/settings-template.json"
 jq -e '[.hooks[][].hooks[] | select(has("if"))] | all(.if | test("\\|") | not)' "$TEMPLATE" >/dev/null \

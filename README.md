@@ -221,7 +221,7 @@ python skills/plain-words/scripts/check.py docs/*.md
 | vault-briefing | SessionStart | vault 요약 context. **선택형** — 관련 작업에서만 활성화 권장 |
 | plain-words-remind | UserPromptSubmit | 매 턴 문체 규칙 주입. **기본 활성화** — 긴 세션·compaction 뒤 drift 방지 (timeout 5초) |
 | block-dangerous | PreToolUse (Bash) | `rm -rf`로 `/`·`/*`·`~`·`$HOME`·`.` 삭제, `git push -f/--force`, `git reset --hard`, `git clean -fd`, `DROP TABLE/DATABASE` 차단(exit 2). `/bin/rm`·`\rm`처럼 쓴 명령과 `sudo`·`env`·`nice`·`timeout` 래퍼 뒤의 명령도 본다. 따옴표 안 문자열(`echo "rm -rf /"`)은 막지 않고, `python -c`·변수로 만든 명령은 못 잡는다. 좁은 guardrail이며 native permissions를 대신하지 않는다. 입력 JSON을 해석하지 못하면 원시 입력으로 같은 검사를 하고, 위험 명령이 없으면 exit 1(non-blocking error)로 알린다 |
-| protect-sensitive | PreToolUse (Write/Edit) | .env, credentials, *.pem 등 수정 차단. jq가 없으면 검사 없이 통과하는 한계가 있다 |
+| protect-sensitive | PreToolUse (Claude Write/Edit, Codex apply_patch) | .env, credentials, *.pem 등의 편집을 막는다. Codex에서는 patch에 들어 있는 파일 경로와 이동 대상도 검사한다. jq가 필요하다 |
 | auto-format | PostToolUse (Write/Edit) | formatter 자동 적용. **선택형** — 기본은 프로젝트 formatter/CI가 기준 |
 | pre-compact-save | PreCompact | compaction 직전 원본 transcript 백업. **선택형** — 대화 전체가 들어 있으니 개인정보·저장공간 검토 필요. 위치: `${PIMP_MY_PRE_COMPACT_DIR:-~/.claude/pre-compact-backups}` (새로 만들 때 700, 파일 600. 이미 있던 디렉터리 권한은 바꾸지 않는다). 같은 이름이 있으면(동시 호출, symlink 포함) 덮어쓰거나 따라가지 않고 다른 이름으로 쓴다. Claude Code 세션 파일은 기본 30일 뒤 지워지므로 오래 남는 사본은 이것뿐이다 |
 | subagent-stop-log | SubagentStop | subagent 종료 이력(`agent_type`, `agent_id`, `hint=error-word`는 마지막 메시지의 단어 힌트일 뿐 판정 아님). 메시지 본문은 기록 안 함. **선택형**. 위치: `${PIMP_MY_LOG_DIR:-~/.claude/pimp-logs}/subagent-activity.log` (새로 만든 파일 600, 이미 있던 파일 권한은 그대로). 빈 값은 `unknown`으로 적는다 |

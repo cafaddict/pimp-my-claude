@@ -47,7 +47,10 @@ printf '%s\n' '{"hooks":{"SessionStart":[{"matcher":"startup","hooks":[{"type":"
 HOME="$TEST_DIR/codex-home" CODEX_HOME="$CODEX_HOME" AGENTS_HOME="$AGENTS_HOME" PIMP_MY_VAULT_DIR="$TEST_DIR/vault" \
   "$REPO_DIR/setup-codex.sh" --with-hooks >/dev/null
 jq -e '.hooks.SessionStart[0].hooks[0].command == "keep-session"' "$CODEX_HOME/hooks.json" >/dev/null
-jq -e '.hooks.PreToolUse | length == 1' "$CODEX_HOME/hooks.json" >/dev/null
+jq -e '[.hooks.PreToolUse[].matcher] == ["^Bash$", "^apply_patch$"]' "$CODEX_HOME/hooks.json" >/dev/null
+jq -e '[.hooks.PreToolUse[] | select(.matcher == "^apply_patch$") | .hooks[].command | endswith("/protect-sensitive.sh")] == [true]' \
+  "$CODEX_HOME/hooks.json" >/dev/null
+test -x "$CODEX_HOME/pimp-my-codex/hooks/protect-sensitive.sh"
 jq -e '.hooks.Stop | length == 1' "$CODEX_HOME/hooks.json" >/dev/null
 test -f "$(ls -d "$CODEX_HOME/pimp-my-codex/backups/"*/ | head -1)hooks.json"
 test -f "$AGENTS_HOME/skills/vault-search/SKILL.md"
@@ -498,24 +501,28 @@ if [ "$HAS_HISTORY" = true ]; then
   cxrun() { HOME="$TEST_DIR/codex-up-home" CODEX_HOME="$CX" AGENTS_HOME="$TEST_DIR/codex-up-agents" \
     PIMP_MY_VAULT_DIR="$TEST_DIR/codex-up-vault" "$REPO_DIR/setup-codex.sh" "$@"; }
   cxrun --with-hooks >/dev/null
-  cmp "$TEST_DIR/codex-original.json" "$CX/hooks.json"
+  jq -S '.hooks.PreToolUse |= map(select(.matcher != "^apply_patch$"))' "$CX/hooks.json" > "$TEST_DIR/codex-existing-hooks.json"
+  jq -S . "$TEST_DIR/codex-original.json" | cmp - "$TEST_DIR/codex-existing-hooks.json"
   cmp "$TEST_DIR/codex-old-block.sh" "$CXI/hooks/block-dangerous.sh"
+  cp "$CX/hooks.json" "$TEST_DIR/codex-merged.json"
+  cxrun --with-hooks >/dev/null
+  cmp "$TEST_DIR/codex-merged.json" "$CX/hooks.json"
   cxrun --upgrade-hooks --dry-run >/dev/null
-  cmp "$TEST_DIR/codex-original.json" "$CX/hooks.json"
-  cxrun --upgrade-hooks >/dev/null
+  cmp "$TEST_DIR/codex-merged.json" "$CX/hooks.json"
+  cxrun --upgrade-hooks > "$TEST_DIR/codex-upgrade.out"
   jq -e '[.hooks.UserPromptSubmit[].hooks[].command] | all(test("prompt-hint") | not)' "$CX/hooks.json" >/dev/null
   test -f "$CXI/hooks/prompt-hint.sh"
   jq -e '[.hooks.SessionStart[].hooks[].command] | any(test("vault-briefing"))' "$CX/hooks.json" >/dev/null
   jq -e '[.hooks.Stop[].hooks[].command] | index("my-codex-notify")' "$CX/hooks.json" >/dev/null
   jq -e '[.hooks[] | [.[].hooks[]?.command] | group_by(.) | map(length) | max // 0] | max == 1' "$CX/hooks.json" >/dev/null
   refute cmp -s "$TEST_DIR/codex-old-block.sh" "$CXI/hooks/block-dangerous.sh"
-  CXB="$(ls -d "$CXI/backups/"*/ | head -1)"
-  cmp "$TEST_DIR/codex-original.json" "$CXB/hooks.json"
+  CXB="$(sed -n 's/^  Backup: \([^ ]*\) — undo.*$/\1/p' "$TEST_DIR/codex-upgrade.out")"
+  cmp "$TEST_DIR/codex-merged.json" "$CXB/hooks.json"
   cp "$CX/hooks.json" "$TEST_DIR/codex-upgraded.json"
   cxrun --upgrade-hooks | rg -F 'Hooks unchanged' >/dev/null
   cmp "$TEST_DIR/codex-upgraded.json" "$CX/hooks.json"
   bash "$CXB/restore-commands.txt"
-  cmp "$TEST_DIR/codex-original.json" "$CX/hooks.json"
+  cmp "$TEST_DIR/codex-merged.json" "$CX/hooks.json"
   cmp "$TEST_DIR/codex-old-block.sh" "$CXI/hooks/block-dangerous.sh"
 fi
 
@@ -639,8 +646,9 @@ if [ "$HAS_HISTORY" = true ]; then
   git -C "$REPO_DIR" show "a3e60f6:codex/hooks.json" | sed "s|{{CODEX_INSTALL_DIR}}|$CM/pimp-my-codex|g" \
     | jq '.hooks.PreToolUse += [(.hooks.PreToolUse[0] | .matcher = "^apply_patch$")]' > "$CM/hooks.json"
   HOME="$TEST_DIR/cm-home" CODEX_HOME="$CM" AGENTS_HOME="$TEST_DIR/cm-agents" "$REPO_DIR/setup-codex.sh" --upgrade-hooks >/dev/null
-  jq -e '[.hooks.PreToolUse[].matcher] == ["^Bash$", "^apply_patch$"]' "$CM/hooks.json" >/dev/null
-  jq -e '[.hooks.PreToolUse[] | select(.matcher == "^apply_patch$") | .hooks[].command | test("block-dangerous")] == [true]' "$CM/hooks.json" >/dev/null
+  jq -e '[.hooks.PreToolUse[].matcher] == ["^Bash$", "^apply_patch$", "^apply_patch$"]' "$CM/hooks.json" >/dev/null
+  jq -e '[.hooks.PreToolUse[] | select(.matcher == "^apply_patch$") | .hooks[].command | split("/")[-1]] == ["block-dangerous.sh", "protect-sensitive.sh"]' \
+    "$CM/hooks.json" >/dev/null
 fi
 
 # Renamed vault skills: a shipped copy moves to a backup folder with an undo command, an edited one stays.
