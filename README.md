@@ -49,6 +49,10 @@ SDD·TDD는 가능한 경우 새 context를 사용한다. subagent 도구가 없
 기존 지침을 보존하고 언어별 적용 조건을 본문에 명시한다. `$vault-promote`도 승인한 교훈을
 `AGENTS.md`에 반영한다. `$taskloop`의 작업 기록은 `.codex/tasks/`에 둔다.
 `$guide`, `$prompt`, `$vault-daily`, `$vault-add-project`는 `agents/openai.yaml`로 명시 호출 정책을 유지한다.
+비용이 크거나 민감한 작업에는 명시 호출 전용 정책을 사용하고, 프롬프트에 `$vault-daily`처럼
+문서에 나온 스킬 이름을 적는다. 이 정책은 자동 선택을 끈다. Codex CLI 0.169.0의 `skills/list`에
+표시되는 것은 탐색 가능 여부다. 실제 도구 실행에는 별도 승인·샌드박스 설정이 적용된다.
+검증 작업은 실제 입력과 확인 근거가 있을 때만 통과로 기록한다.
 Vault 기록은 요청·승인 후에만 만들고 해당 파일만 scoped sync한다.
 
 Custom agent는 [공식 standalone TOML 형식](https://learn.chatgpt.com/docs/agent-configuration/subagents)을
