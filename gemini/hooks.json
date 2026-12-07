@@ -1,0 +1,30 @@
+{
+  "pimp-my-gemini": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "{{GEMINI_INSTALL_DIR}}/hooks/plain-words-remind.sh",
+        "timeout": 2
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{GEMINI_INSTALL_DIR}}/hooks/block-dangerous.sh",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "{{GEMINI_INSTALL_DIR}}/hooks/notify-done.sh",
+        "timeout": 2
+      }
+    ]
+  }
+}

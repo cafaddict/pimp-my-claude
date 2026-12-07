@@ -1,8 +1,8 @@
 # pimp-my-claude
 
-Claude Code 환경을 한 번에 구성하는 도구 모음. Codex CLI용 전체 23개 skills, custom agents, 전역 `AGENTS.md`,
-vault MCP, 선택형 hooks도 함께 제공한다. Hooks, Skills, Agents, Vault(Second Brain), MCP
-시맨틱 검색, Agent SDK 도구를 포함.
+Claude Code 환경을 한 번에 구성하는 도구 모음. Codex CLI와 Gemini(Antigravity CLI)용 전체 23개 skills,
+전역 지침(`AGENTS.md` / `GEMINI.md`), vault MCP, 선택형 hooks도 함께 제공한다. Hooks, Skills, Agents,
+Vault(Second Brain), MCP 시맨틱 검색, Agent SDK 도구를 포함.
 
 ## 빠른 시작
 
@@ -15,6 +15,10 @@ cd pimp-my-claude
 # Codex CLI (Claude 설정은 변경하지 않음)
 ./setup-codex.sh
 ./setup-codex.sh --all    # vault + semantic-search MCP + optional hooks
+
+# Gemini / Antigravity CLI (Claude·Codex 설정은 변경하지 않음)
+./setup-gemini.sh
+./setup-gemini.sh --all   # vault + semantic-search MCP + optional hooks
 ```
 
 ## Codex CLI 지원
@@ -63,7 +67,25 @@ Claude 전용 `settings.json`, statusline, Agent SDK 도구는 그대로 Claude 
 기존 Claude 설치를 다시 실행할 때도 기존 hook 배열은 안전하게 보존한다. 예전에 설치한 vault
 briefing·자동 format·transcript hook은 자동으로 지우지 않으므로, 필요 없으면
 `~/.claude/settings.json`에서 직접 제거한다. 설치된 hook 정의·스크립트를 이 버전으로 바꾸는 방법은
-아래 [업그레이드와 복구](#업그레이드와-복구)를 본다. Codex도 같은 방식이다(`./setup-codex.sh --upgrade-hooks`).
+아래 [업그레이드와 복구](#업그레이드와-복구)를 본다. Codex·Gemini도 같은 방식이다(`./setup-codex.sh --upgrade-hooks`, `./setup-gemini.sh --upgrade-hooks`).
+
+## Gemini (Antigravity CLI) 지원
+
+`setup-gemini.sh`는 Antigravity CLI(`agy`)가 공식적으로 탐색하는 `~/.gemini/config/`에 전체 23개 skills,
+전역 `GEMINI.md`, 선택형 `hooks.json`, `mcp_config.json`을 설치한다. vault에 `config/gemini-global.md`가
+있으면 템플릿 대신 그 파일로의 symlink를 둔다([기기 사이 전역 지침](#기기-사이-전역-지침) 참고).
+
+| 범위 | 설치되는 기능 |
+|------|---------------|
+| 공통 Skills (11) | debugit, review, perf, prompt, plain-words, vault-note/save/recall/search/daily/distill → `~/.gemini/config/skills/` |
+| Gemini 전용 Skills (12) | config-review, debug-team, feature-team, guide, harness, research-team, review-team, sdd, taskloop, tdd, vault-add-project, vault-promote |
+| `--with-mcp` | 동일 vault를 검색하는 `vault` stdio MCP → `~/.gemini/config/mcp_config.json` 병합 |
+| `--with-hooks` | Antigravity 스펙(`PreInvocation` 문체 리마인드, `PreToolUse` `run_command` 위험 명령 차단, `Stop` 완료 알림) → `~/.gemini/config/hooks.json`의 `pimp-my-gemini` 그룹으로 병합 |
+| `--with-vault` | Claude·Codex와 공유하는 Obsidian vault 구조 |
+
+- 기존 `hooks.json`의 다른 훅 그룹과 `mcp_config.json`의 다른 MCP 서버는 건드리지 않고 안전하게 병합한다.
+- 팀/검증 스킬(`debug-team`, `feature-team`, `research-team`, `review-team`, `sdd`, `tdd`)은 Antigravity의 `invoke_subagent`/`define_subagent` 도구를 기준으로 동작한다.
+- `vault-add-project`·`vault-promote`는 프로젝트 `GEMINI.md`를 대상으로 하며, `taskloop` 작업 기록은 `.gemini/tasks/`에 둔다.
 
 ## 설치 옵션
 
@@ -280,6 +302,7 @@ vault는 기기마다 clone해 두는 개인 저장소라, 개인 전역 지침�
 |-----------|----------|------------|
 | `config/claude-global.md` | `~/.claude/CLAUDE.md` (`setup.sh`) | `--force-claude-md` |
 | `config/codex-global.md` | `~/.codex/AGENTS.md` (`setup-codex.sh`) | `--force-agents` |
+| `config/gemini-global.md` | `~/.gemini/config/GEMINI.md` (`setup-gemini.sh`) | `--force-gemini` |
 
 - 원본이 있으면 설치 위치를 그 파일로의 symlink로 둔다. 설치 위치에 파일이 없거나 원본과 내용이 같으면 바로 연결하고,
   내용이 다르면 그대로 둔 채 비교할 `diff -u` 명령을 보여 준다. 다른 곳을 가리키는 symlink도 그대로 둔다.
@@ -369,8 +392,12 @@ MCP 없이도 Grep 기반 키워드 검색으로 모든 스킬이 동작합니�
 ## 구조
 
 ```
-├── setup.sh                  원클릭 설치
+├── setup.sh                  원클릭 설치 (Claude Code)
+├── setup-codex.sh            원클릭 설치 (Codex CLI)
+├── setup-gemini.sh           원클릭 설치 (Gemini / Antigravity CLI)
 ├── init-project.sh           프로젝트별 rules/ + vault 프로젝트 초기화
+├── codex/                    Codex 전용 skills·agents·hooks·AGENTS.md
+├── gemini/                   Gemini(Antigravity) 전용 skills·hooks·GEMINI.md
 ├── hooks/ (8개)              hook 스크립트 (기본 활성화: 문체·안전·완료 알림)
 ├── lib/                      설치 스크립트 공용 함수 (hook 병합·업그레이드)
 ├── bin/ (2개)                statusline, vault 자동 동기화 스크립트
