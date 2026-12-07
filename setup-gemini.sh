@@ -260,7 +260,7 @@ esac
 # Shared workflows are rendered from skills/; Antigravity-specific workflows have
 # native sources in gemini/skills/. Keep the complete, reviewed set explicit.
 GEMINI_SKILLS=(
-  debugit review perf prompt plain-words
+  debugit review perf prompt plain-words herdr-spawn
   vault-note vault-save vault-recall vault-search vault-daily vault-distill
   config-review debug-team feature-team guide harness research-team review-team
   sdd taskloop tdd vault-add-project vault-promote
