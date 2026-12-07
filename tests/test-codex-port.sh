@@ -36,7 +36,7 @@ codex = Path(os.environ['CODEX_HOME'])
 expected = {p.parent.name for p in (repo / 'skills').glob('*/SKILL.md')}
 actual = {p.parent.name for p in skills.glob('*/SKILL.md')}
 assert expected == actual, (expected - actual, actual - expected)
-assert len(actual) == 24
+assert len(actual) == 23
 roles = {p.stem for p in (repo / 'agents').glob('*.md')}
 assert {p.stem for p in (codex / 'agents').glob('*.toml')} == roles
 for path in (codex / 'agents').glob('*.toml'):
@@ -65,7 +65,7 @@ for source in (repo / 'rules-templates').glob('*.md'):
     assert (templates / source.name).read_bytes() == source.read_bytes()
 checker = skills / 'plain-words' / 'scripts' / 'check.py'
 assert checker.is_file() and os.access(checker, os.X_OK)
-print(f'{len(actual)} skills, 8 agents, invocation policies and resource paths verified')
+print('23 skills, 8 agents, invocation policies and resource paths verified')
 PY
 
 # Re-running preserves edits in every new payload category, including symlinks.

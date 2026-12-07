@@ -1,6 +1,6 @@
 # pimp-my-claude
 
-Claude Code 환경을 한 번에 구성하는 도구 모음. Codex CLI와 Gemini(Antigravity CLI)용 전체 24개 skills,
+Claude Code 환경을 한 번에 구성하는 도구 모음. Codex CLI와 Gemini(Antigravity CLI)용 전체 23개 skills,
 전역 지침(`AGENTS.md` / `GEMINI.md`), vault MCP, 선택형 hooks도 함께 제공한다. Hooks, Skills, Agents,
 Vault(Second Brain), MCP 시맨틱 검색, Agent SDK 도구를 포함.
 
@@ -33,7 +33,7 @@ cd pimp-my-claude
 
 | 범위 | 설치되는 기능 |
 |------|---------------|
-| 공통 Skills (12) | debugit, review, perf, prompt, plain-words, herdr-spawn, vault-note/save/recall/search/daily/distill |
+| 공통 Skills (11) | debugit, review, perf, prompt, plain-words, vault-note/save/recall/search/daily/distill |
 | Codex 전용 Skills (12) | config-review, debug-team, feature-team, guide, harness, research-team, review-team, sdd, taskloop, tdd, vault-add-project, vault-promote |
 | Custom agents (8) | architect, code-reviewer, harness-tester, implementer, researcher, spec-verifier, spec-writer, test-writer → `~/.codex/agents/*.toml` |
 | `--with-mcp` | 동일 vault를 검색하는 `vault` stdio MCP (`PIMP_MY_VAULT_DIR` 우선) |
@@ -71,13 +71,13 @@ briefing·자동 format·transcript hook은 자동으로 지우지 않으므로,
 
 ## Gemini (Antigravity CLI) 지원
 
-`setup-gemini.sh`는 Antigravity CLI(`agy`)가 공식적으로 탐색하는 `~/.gemini/config/`에 전체 24개 skills,
+`setup-gemini.sh`는 Antigravity CLI(`agy`)가 공식적으로 탐색하는 `~/.gemini/config/`에 전체 23개 skills,
 전역 `GEMINI.md`, 선택형 `hooks.json`, `mcp_config.json`을 설치한다. vault에 `config/gemini-global.md`가
 있으면 템플릿 대신 그 파일로의 symlink를 둔다([기기 사이 전역 지침](#기기-사이-전역-지침) 참고).
 
 | 범위 | 설치되는 기능 |
 |------|---------------|
-| 공통 Skills (12) | debugit, review, perf, prompt, plain-words, herdr-spawn, vault-note/save/recall/search/daily/distill → `~/.gemini/config/skills/` |
+| 공통 Skills (11) | debugit, review, perf, prompt, plain-words, vault-note/save/recall/search/daily/distill → `~/.gemini/config/skills/` |
 | Gemini 전용 Skills (12) | config-review, debug-team, feature-team, guide, harness, research-team, review-team, sdd, taskloop, tdd, vault-add-project, vault-promote |
 | `--with-mcp` | 동일 vault를 검색하는 `vault` stdio MCP → `~/.gemini/config/mcp_config.json` 병합 |
 | `--with-hooks` | Antigravity 스펙(`PreInvocation` 문체 리마인드, `PreToolUse` `run_command` 위험 명령 차단, `Stop` 완료 알림) → `~/.gemini/config/hooks.json`의 `pimp-my-gemini` 그룹으로 병합 |
@@ -160,7 +160,7 @@ CLAUDE_VAULT_DIR=/path/to/vault ./setup.sh --with-vault
 
 ## 포함된 기능
 
-### Skills (24개, vault-* 8개 + 개발 16개)
+### Skills (23개, vault-* 8개 + 개발 15개)
 
 #### 단일 세션 스킬
 | 스킬 | 설명 | 자동 호출 |
@@ -170,7 +170,6 @@ CLAUDE_VAULT_DIR=/path/to/vault ./setup.sh --with-vault
 | `/perf` | 성능 분석 (프로파일링 → 병목 → 최적화 → 벤치마크) | 가능 |
 | `/prompt` | 프롬프트를 Task/Context/Req/Output 구조로 변환 | 사용자만 |
 | `/plain-words` | 쉬운 단어로 쓰기 — 논문식 한자어(유휴/축출/이질적)·영어 격식어(utilize/facilitate)는 풀고, 정착된 기술 용어(queue/TTFT/threshold)는 억지 번역 금지 | 가능 |
-| `/herdr-spawn` | `hc`(herdr-core)로 Claude/Codex/Gemini 대화형 에이전트를 현재 부모 아래에 띄우되 `--outlive-parent`로 부모 종료 뒤에도 유지 | 가능 |
 | `/taskloop [이름]` | Boris 스타일 태스크 루프 (계획→승인→실행→교훈) | 가능 |
 | `/config-review` | harness(CLAUDE.md/rules/skills/hooks/agents) staleness·bloat·중복·프롬프트 패턴(압박 표현·화석·실물과 다른 목록) 감사 → prune/dedup/reroute (vault-promote의 역방향). 리포트만 낼 때는 파일을 쓰지 않음 | 가능 |
 | `/vault-note` | vault에 결정/교훈/패턴 기록 | 사용자 요청·승인 시 |
@@ -402,7 +401,7 @@ MCP 없이도 Grep 기반 키워드 검색으로 모든 스킬이 동작합니�
 ├── hooks/ (8개)              hook 스크립트 (기본 활성화: 문체·안전·완료 알림)
 ├── lib/                      설치 스크립트 공용 함수 (hook 병합·업그레이드)
 ├── bin/ (2개)                statusline, vault 자동 동기화 스크립트
-├── skills/ (24개)            skill 정의
+├── skills/ (23개)            skill 정의
 ├── agents/ (8개)             custom agent 정의
 ├── mcp/                      자체 MCP 시맨틱 검색 서버 (fastembed + sqlite-vec)
 ├── rules-templates/ (6개)    vault-notes·plain-words (전역), cpp, python, rust, testing

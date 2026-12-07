@@ -46,7 +46,7 @@ skills = gcfg / 'skills'
 expected = {p.parent.name for p in (repo / 'skills').glob('*/SKILL.md')}
 actual = {p.parent.name for p in skills.glob('*/SKILL.md')}
 assert expected == actual, (expected - actual, actual - expected)
-assert len(actual) == 24
+assert len(actual) == 23
 
 for skill in actual:
     content = (skills / skill / 'SKILL.md').read_text()
@@ -63,7 +63,7 @@ for source in (repo / 'rules-templates').glob('*.md'):
     assert (templates / source.name).read_bytes() == source.read_bytes()
 checker = skills / 'plain-words' / 'scripts' / 'check.py'
 assert checker.is_file() and os.access(checker, os.X_OK)
-print(f'{len(actual)} Gemini skills, templates, and resource paths verified')
+print('23 Gemini skills, templates, and resource paths verified')
 PY
 
 # Install hooks and verify non-destructive merge + hook contracts.

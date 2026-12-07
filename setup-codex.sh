@@ -222,7 +222,7 @@ esac
 # Shared workflows are rendered from skills/; platform-specific workflows have
 # native sources in codex/skills/. Keep the complete, reviewed set explicit.
 CODEX_SKILLS=(
-  debugit review perf prompt plain-words herdr-spawn
+  debugit review perf prompt plain-words
   vault-note vault-save vault-recall vault-search vault-daily vault-distill
   config-review debug-team feature-team guide harness research-team review-team
   sdd taskloop tdd vault-add-project vault-promote
